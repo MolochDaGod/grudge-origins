@@ -1,0 +1,2 @@
+title = "V. TOL BARAD"
+objectives = {"-Help " .. "~purple~" .. GetPlayerData(0,"Name") .. "~white~ Reclaim ~red~Tol Barad","-Destroy ~black~Dun Modr"}

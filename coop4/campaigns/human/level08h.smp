@@ -1,0 +1,6 @@
+-- Stratagus Map Presentation
+-- File generated automatically from pudconvert V1.0
+
+DefinePlayerTypes("computer", "person", "nobody", "computer", "computer", "nobody", "person", "neutral", "nobody", "computer", "person", "nobody", "nobody", "person")
+PresentMap("(unnamed)", 4, 96, 96, 9)
+DefineMapSetup("./coop4/campaigns/human/level08h_c.sms")

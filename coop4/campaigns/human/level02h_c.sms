@@ -1,0 +1,278 @@
+--	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/human/level02h_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/human/interface/introscreen1.png",
+  "campaigns/human/level02h.txt",
+  {"campaigns/human/level02h-intro1.wav",
+   "campaigns/human/level02h-intro2.wav"}
+)
+
+
+-- Alliance
+SetPlayerData(1,"Name", "~blue~Crusade Vanguard")
+SetPlayerData(6,"Name", "~white~Crusade Ironhold")
+SetPlayerData(10,"Name", "~dark-green~Crusade Stormwatch")
+SetPlayerData(13,"Name", "~purple~Crusade Arcanum")
+--Orcs
+SetPlayerData(0,"Name", "~red~The Legion")
+SetPlayerData(5,"Name", "~black~Black Tooth Grin Clan")
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+  
+  -- Humans
+  SetAlliancesAndVisions("-++++-++++++++++","+----+----------","-++++-++++++++++",1,6,10,13)
+
+  -- Orcs
+  SetAlliancesAndVisions("+----+----------", "-++++-++++++++++","+----+----------", 0,5)
+
+  DefineUnitStats("unit-death-knight", 0, {
+    "HitPoints", {Value = 180, Max = 180, Increase = 4, Enable = true},
+    "SightRange", {Value = 12, Max = 12, Increase = 0, Enable = true},
+    })
+    
+Triggers = [[
+local cycle2Fail = 80
+local cycle2Win = 80
+local CoopVictory = 0
+local CoopDefeat = 0
+local players = {1, 6, 10, 13}
+
+AddTrigger(
+  function() return GetPlayerData(5, "Resources","gold") <= 1000 and GetPlayerData(5, "Resources","wood") <= 1000 end,
+  function()
+    SetPlayerData(5, "Resources", "wood", 65535)
+    SetPlayerData(5, "Resources", "gold", 65535)
+  return true end
+)
+
+AddTrigger(
+  function() for i = 1, table.getn(players) do local playerIdx = players[i]
+      if GetNumUnitsAt(playerIdx, "any", {58, 0}, {94, 17}) >= 1 then
+     return true end
+  end
+  end,
+  function()
+    OrderUnit(0,"unit-ogre",{79, 8},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{80, 8},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{79, 9},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{78, 10},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{83, 9},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{83, 10},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{82, 10},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{81, 11},{61,68},"attack")
+    OrderUnit(0,"unit-death-knight",{78, 12},{61,68},"attack")
+  return true end
+)
+
+AddTrigger(
+  function() return TotalUnits("unit-ogre") <= 0 end,
+  function()
+    CreateUnit("unit-ogre", 0, {81, 0})
+    CreateUnit("unit-ogre", 0, {82, 0})
+    CreateUnit("unit-ogre", 0, {83, 0})
+    CreateUnit("unit-ogre", 0, {84, 0})
+    CreateUnit("unit-ogre", 0, {82, 1})
+    CreateUnit("unit-ogre", 0, {83, 1})
+    CreateUnit("unit-ogre", 0, {82, 2})
+    CreateUnit("unit-ogre", 0, {83, 2})
+    OrderUnit(0,"unit-ogre",{81, 0},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{82, 0},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{83, 0},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{84, 0},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{82, 1},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{83, 1},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{82, 2},{61,68},"attack")
+    OrderUnit(0,"unit-ogre",{83, 2},{61,68},"attack")
+  return true end
+)
+
+AddTrigger(
+  function() for i = 1, table.getn(players) do local playerIdx = players[i]
+      if GetNumUnitsAt(playerIdx, "unit-ranger", {62, 68}, {83, 69}) >= 1 then
+     return true end
+  end
+  end,
+  function()
+    AddMessage("a ~white~Silvermoon Archer~yellow~ has been safely returned to the Circle of Power.")
+    PlaySound("rescue (human)")
+    CoopVictory = 1
+  return false end
+)
+
+AddTrigger(
+  function() return
+  CoopVictory == 1 end,
+  function()
+  cycle2Win = cycle2Win - 1
+  if (cycle2Win <=0) then
+    ActionVictory()
+    return false
+  end
+  return true end)
+
+AddTrigger(
+  function() return TotalUnits("unit-ranger") >= 1 end,
+  function()
+  SetUnitTypeName("unit-ranger", "~white~Silvermoon Archer")
+  --HandOverControlFromPlayerToPlayer(0, 1) -- for debug only
+  --SetSharedVision(0, true, 1) -- for debug only
+  --SetSharedVision(5, true, 1) -- for debug only
+  --SetSharedVision(15, true, 1) -- for debug only
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(1, "any", {33, 33}, {41, 39}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-ranger") >= 6 end,
+  function()
+    ChangeUnitsOwner({36, 35}, {38, 36}, 15, 1) -- Five trolls + zul jin
+    AddMessage("~white~Silvermoon Archer~yellow~ has been rescued!")
+    AddMessage("~blue~" .. GetPlayerData(1,"Name") .. "~yellow~ now commands the ~white~Silvermoon Archers~yellow~.")
+    PlaySound("human rescue")
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(6, "any", {33, 33}, {41, 39}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-ranger") >= 6  end,
+  function()
+    ChangeUnitsOwner({36, 35}, {38, 36}, 15, 6) -- Five trolls + zul jin
+    AddMessage("~white~Silvermoon Archer~yellow~ has been rescued!")
+    AddMessage("~white~" .. GetPlayerData(6,"Name") .. "~yellow~ now commands the ~white~Silvermoon Archers~yellow~.")
+    PlaySound("human rescue")
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(10, "any", {33, 33}, {41, 39}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-ranger") >= 6  end,
+  function()
+    ChangeUnitsOwner({36, 35}, {38, 36}, 15, 10) -- Five trolls + zul jin
+    AddMessage("~white~Silvermoon Archer~yellow~ has been rescued!")
+    AddMessage("~dark-green~" .. GetPlayerData(10,"Name") .. "~yellow~ now commands the ~white~Silvermoon Archers~yellow~.")
+    PlaySound("human rescue")
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(13, "any", {33, 33}, {41, 39}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-ranger") >= 6  end,
+  function()
+    ChangeUnitsOwner({36, 35}, {38, 36}, 15, 13) -- Five trolls + zul jin
+    AddMessage("~white~Silvermoon Archer~yellow~ has been rescued!")
+    AddMessage("~purple~" .. GetPlayerData(13,"Name") .. "~yellow~ now commands the ~white~Silvermoon Archers~yellow~.")
+    PlaySound("human rescue")
+  return false end
+)
+
+  AddTrigger(
+    function() return TotalUnits("unit-ranger") <= 0 end,
+    function()
+      AddMessage("All ~white~Silvermoon Archers~red~ have been killed!")
+      PlaySound("exorcism")
+      CoopDefeat = 1
+    return false end
+  )
+
+  AddTrigger(
+    function() return GetPlayerData(1, "TotalNumUnits") <= 0 and 
+      GetPlayerData(6, "TotalNumUnits") <= 0 and 
+      GetPlayerData(10, "TotalNumUnits") <= 0 and 
+      GetPlayerData(13, "TotalNumUnits") <= 0 and
+      GetPlayerData(15, "UnitTypesCount", "unit-ranger") >= 6 end,
+    function()
+      AddMessage("~red~Objective Failed : Rescue a ~white~Silvermoon Archer")
+      AddMessage("~red~Objective Failed : Return a ~white~Silvermoon Archer~red~ to the ~yellow~Circle of Power")
+      PlaySound("exorcism")
+      CoopDefeat = 1
+    return false end
+  )
+
+  AddTrigger(
+    function() return GetPlayerData(1, "TotalNumUnits") <= 0 and 
+      GetPlayerData(6, "TotalNumUnits") <= 0 and 
+      GetPlayerData(10, "TotalNumUnits") <= 0 and 
+      GetPlayerData(13, "TotalNumUnits") <= 0 or
+      GetPlayerData(15, "UnitTypesCount", "unit-ranger") <= 0 and
+      TotalUnits("unit-ranger") <= 0 end,
+    function()
+      AddMessage("~red~Objective Failed : Return a ~white~Silvermoon Archer~red~ to the ~yellow~Circle of Power")
+      PlaySound("exorcism")
+      CoopDefeat = 1
+    return false end
+  )
+
+  AddTrigger(
+		function() return
+		CoopDefeat == 1 end,
+		function()
+		cycle2Fail = cycle2Fail - 1
+		if (cycle2Fail <=0) then
+			ActionDefeat()
+			return false
+		end
+	  return true end)
+    
+]]
+
+assert(loadstring(Triggers))()
+
+--Units
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-peasant",
+	"unit-human-barracks", "unit-footman", "unit-archer",
+	"unit-elven-lumber-mill", "upgrade-arrow1"
+}
+local allowedOrcUnits = {"unit-grunt", "unit-axethrower"}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+DefineAllowTable(allowedOrcUnits, "AAAAAAAAAAAAAAAA")
+
+-- AI
+
+-- Those instructions will be executed forever
+local agressive_ai_loop = {
+  -- Sleep for 5 in game minutes
+  function() return AiSleep(100) end,
+  function() return AiForce(1, {"unit-grunt", 12}) end,
+  function() return AiWaitForce(1) end, -- Wait until the 3 footmen are trained
+  function() return AiAttackWithForce(1) end,
+  -- Repeat the functions from start.
+  function() stratagus.gameData.AIState.loop_index[1 + AiPlayer()] = 0; return false; end,
+  }
+  
+  -- The initial instructions the A.I has to execute
+  local agressive_ai = {
+  function() return AiForceRole(1,"attack") end, -- Make this force as a offensive force
+  -- Execute the instructions in agressive_ai_loop
+  function() return AiLoop(agressive_ai_loop, stratagus.gameData.AIState.loop_index) end,
+  }
+  
+  -- function that calls the instructions in agressive_ai inside DefineAi
+  function blacktooth_ai() return AiLoop(agressive_ai,stratagus.gameData.AIState.index) end
+  -- Make an A.I for the human race that calls the function custom_ai
+  DefineAi("blacktooth_ai", "*", "blacktooth_ai", blacktooth_ai)
+
+
+Load("coop4/campaigns/human/level02h.sms")

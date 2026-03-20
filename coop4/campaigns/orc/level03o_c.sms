@@ -1,0 +1,319 @@
+--	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/orc/level03o_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/orc/interface/introscreen1.png",
+  "campaigns/orc/level03o.txt",
+  {"campaigns/orc/level03o-intro1.wav",
+   "campaigns/orc/level03o-intro2.wav"}
+)
+function HasResourcesFor(player,type)
+	local sum = 0
+	if GetPlayerData(player, "Resources","gold") >= GetUnitTypeData(type, "Costs","gold") and
+	GetPlayerData(player, "Resources","wood") >= GetUnitTypeData(type, "Costs","wood") and
+	GetPlayerData(player, "Resources","oil") >= GetUnitTypeData(type, "Costs","oil")
+	then
+	   sum = 1
+	 else
+	   sum = 0
+	 end
+	return sum
+  end
+
+-- Alliance
+SetPlayerData(1,"Name", "~blue~Crusade Vanguard")
+SetPlayerData(6,"Name", "~white~Crusade Ironhold")
+--Orcs
+SetPlayerData(0,"Name", "~red~Legion Clan")
+SetPlayerData(4,"Name", "~orange~Flame Legion")
+SetPlayerData(5,"Name", "~black~Iron Legion Clan")
+SetPlayerData(10,"Name", "~dark-green~Blood Legion Clan")
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+  
+  -- Humans
+  SetAlliancesAndVisions("-+----+---------", "+-++++-+++++++++","-+----+---------", 1,6)
+  
+  -- Orcs
+  SetAlliancesAndVisions("+-++++-+++++++++","-+----+---------","+-++++-+++++++++",0,4,5,10)  
+
+Triggers = [[
+	local cycle2Fail = 80
+	local cycle2Win = 80
+
+  local CoopDefeat = 0
+	local Player0Defeat = 0
+	local Player4Defeat = 0
+	local Player5Defeat = 0
+	local Player10Defeat = 0
+
+  -- AddTrigger(
+  --   function() return TotalUnits("unit-peon") >= 1 end,
+  --   function()
+  --   --HandOverControlFromPlayerToPlayer(0, 1) -- for debug only
+  --   SetSharedVision(1, true, 0) -- for debug only
+  --   SetSharedVision(6, true, 0) -- for debug only
+  --   --SetSharedVision(15, true, 1) -- for debug only
+  --   return false end
+  -- )
+
+  AddTrigger(
+    function() return (GetPlayerData(0,"UnitTypesCount","unit-orc-oil-platform") >= 4) and
+            (GetPlayerData(0,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+            (GetPlayerData(4,"UnitTypesCount","unit-orc-oil-platform") >= 4) and
+            (GetPlayerData(4,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+            (GetPlayerData(5,"UnitTypesCount","unit-orc-oil-platform") >= 4) and
+            (GetPlayerData(5,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+            (GetPlayerData(10,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+            (GetPlayerData(10,"UnitTypesCount","unit-orc-oil-platform") >= 4) end,
+    
+    function() 
+        if(cycle2Win == 80) then
+            PlaySound("rescue (orc)")
+        end
+
+        cycle2Win = cycle2Win - 1
+        if(cycle2Win <= 0) then
+            ActionVictory()
+            return false
+        end
+        return true end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(0,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+                        (GetPlayerData(0,"UnitTypesCount","unit-orc-oil-platform") >= 4) end,
+    function() 
+        AddMessage("~red~" .. GetPlayerData(0,"Name") .. "~yellow~ has completed the objectives.") 
+        return false end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(4,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+                        (GetPlayerData(4,"UnitTypesCount","unit-orc-oil-platform") >= 4) end,
+    function() 
+      AddMessage("~orange~" .. GetPlayerData(4,"Name") .. "~yellow~ has completed the objectives!")
+        return false end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(5,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+                        (GetPlayerData(5,"UnitTypesCount","unit-orc-oil-platform") >= 4) end,
+    function() 
+      AddMessage("~black~" .. GetPlayerData(5,"Name") .. "~yellow~ has completed the objectives!")
+        return false end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(10,"UnitTypesCount","unit-orc-shipyard") >= 1) and
+                        (GetPlayerData(10,"UnitTypesCount","unit-orc-oil-platform") >= 4) end,
+    function() 
+      AddMessage("~dark-green~" .. GetPlayerData(10,"Name") .. "~yellow~ has completed the objectives!")
+        return false end
+)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(0, "unit-orc-oil-platform") <= 3 and
+      HasResourcesFor(0, "unit-orc-shipyard") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(0, "UnitTypesCount", "unit-peon") <= 0 and
+         GetPlayerData(0, "UnitTypesCount", "unit-great-hall") <= 0  then
+          if GetPlayerData(0, "UnitTypesCount", "unit-orc-oil-platform") <= 3 then
+            return true
+          else if GetPlayerData(0, "UnitTypesCount", "unit-orc-shipyard") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player0Defeat = 1
+        return false end)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(4, "unit-orc-oil-platform") <= 3 and
+      HasResourcesFor(4, "unit-orc-shipyard") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(4, "UnitTypesCount", "unit-peon") <= 0 and
+         GetPlayerData(4, "UnitTypesCount", "unit-great-hall") <= 0  then
+          if GetPlayerData(4, "UnitTypesCount", "unit-orc-oil-platform") <= 3 then
+            return true
+          else if GetPlayerData(4, "UnitTypesCount", "unit-orc-shipyard") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player4Defeat = 1
+        return false end)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(5, "unit-orc-oil-platform") <= 3 and
+      HasResourcesFor(5, "unit-orc-shipyard") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(5, "UnitTypesCount", "unit-peon") <= 0 and
+         GetPlayerData(5, "UnitTypesCount", "unit-great-hall") <= 0  then
+          if GetPlayerData(5, "UnitTypesCount", "unit-orc-oil-platform") <= 3 then
+            return true
+          else if GetPlayerData(5, "UnitTypesCount", "unit-orc-shipyard") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player5Defeat = 1
+        return false end)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(8, "unit-orc-oil-platform") <= 3 and
+      HasResourcesFor(8, "unit-orc-shipyard") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(10, "UnitTypesCount", "unit-peon") <= 0 and
+         GetPlayerData(10, "UnitTypesCount", "unit-great-hall") <= 0  then
+          if GetPlayerData(10, "UnitTypesCount", "unit-orc-oil-platform") <= 3 then
+            return true
+          else if GetPlayerData(10, "UnitTypesCount", "unit-orc-shipyard") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player10Defeat = 1
+        return false end)
+
+          AddTrigger(
+            function() return Player0Defeat == 1 end, 
+            function() 
+              AddMessage("~red~" .. GetPlayerData(0,"Name") .. "~red~ cannot complete the objectives!")
+            PlaySound("exorcism")
+            Player0Defeat = 2
+            CoopDefeat = 1
+            return false end) 
+
+            AddTrigger(
+              function() return Player4Defeat == 1 end, 
+              function() 
+                AddMessage("~orange~" .. GetPlayerData(4,"Name") .. "~red~ cannot complete the objectives!")
+              PlaySound("exorcism")
+              Player4Defeat = 2
+              CoopDefeat = 1
+              return false end) 
+
+            AddTrigger(
+              function() return Player5Defeat == 1 end, 
+              function() 
+                AddMessage("~black~" .. GetPlayerData(5,"Name") .. "~red~ cannot complete the objectives!")
+              PlaySound("exorcism")
+              Player5Defeat = 2
+              CoopDefeat = 1
+              return false end) 
+
+            AddTrigger(
+              function() return Player10Defeat == 1 end, 
+              function() 
+                AddMessage("~dark-green~" .. GetPlayerData(10,"Name") .. "~red~ cannot complete the objectives!")
+              PlaySound("exorcism")
+              Player10Defeat = 2
+              CoopDefeat = 1
+              return false end) 
+
+              AddTrigger(
+                function() return CoopDefeat == 1 end, 
+                function()
+                cycle2Fail = cycle2Fail - 1
+                if (cycle2Fail <=0) then
+                  ActionDefeat()
+                  return false
+                end
+                return true end)
+]]
+
+assert(loadstring(Triggers))()
+
+--Units
+
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-peasant",
+	"unit-human-barracks", "unit-footman", "unit-archer",
+	"unit-elven-lumber-mill", "upgrade-arrow1", "upgrade-arrow2",
+	"unit-human-shipyard", "unit-human-oil-tanker", "unit-human-destroyer",
+	"unit-human-oil-platform"
+}
+local allowedOrcUnits = {"unit-pig-farm",
+	"unit-great-hall", "unit-peon",
+	"unit-orc-barracks", "unit-grunt", "unit-axethrower",
+	"unit-troll-lumber-mill", "upgrade-throwing-axe1", "upgrade-throwing-axe2",
+	"unit-orc-shipyard", "unit-orc-oil-tanker", "unit-orc-destroyer",
+	"unit-orc-oil-platform"
+}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+DefineAllowTable(allowedOrcUnits, "AAAAAAAAAAAAAAAA")
+
+-- AI
+
+-- Those instructions will be executed forever
+local agressive_ai_loop = {
+  -- Sleep for 5 in game minutes
+  function() return AiSleep(10000) end,
+  function() return AiForce(1, {"unit-human-destroyer", 4}) end,
+  function() return AiWaitForce(1) end, -- Wait until the 3 footmen are trained
+  function() return AiAttackWithForce(1) end,
+  -- Repeat the functions from start.
+  function() stratagus.gameData.AIState.loop_index[1 + AiPlayer()] = 0; return false; end,
+  }
+  
+  -- The initial instructions the A.I has to execute
+  local agressive_ai = {
+  function() return AiForceRole(1,"attack") end, -- Make this force as a offensive force
+  -- Execute the instructions in agressive_ai_loop
+  function() return AiLoop(agressive_ai_loop, stratagus.gameData.AIState.loop_index) end,
+  }
+  
+  -- function that calls the instructions in agressive_ai inside DefineAi
+  function lordaeron_ai() return AiLoop(agressive_ai,stratagus.gameData.AIState.index) end
+  -- Make an A.I for the human race that calls the function custom_ai
+  DefineAi("lordaeron_ai", "*", "lordaeron_ai", lordaeron_ai)
+
+-- Map
+
+Load("coop4/campaigns/orc/level03o.sms")

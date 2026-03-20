@@ -1,0 +1,185 @@
+--	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/orc/level05o_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/orc/interface/introscreen2.png",
+  "campaigns/orc/level05o.txt",
+  {"campaigns/orc/level05o-intro1.wav"}
+)
+
+-- Alliance
+SetPlayerData(1,"Name", "~blue~Crusade Vanguard")
+SetPlayerData(0,"Name", "~red~Nation of Stromgarde")
+--Orcs
+SetPlayerData(4,"Name", "~orange~Flame Legion")
+SetPlayerData(5,"Name", "~black~Iron Legion Clan")
+SetPlayerData(8,"Name", "~brown~Legion Clan")
+SetPlayerData(10,"Name", "~dark-green~Blood Legion Clan")
+
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+  
+  -- Humans
+  SetAlliancesAndVisions("++----+---------", "--++++-+++++++++","++----+---------", 0,1)
+  
+  -- Orcs
+  SetAlliancesAndVisions("--++++-+++++++++","++----+---------","--++++-+++++++++",4,5,8,10)
+
+Triggers = [[
+	local cycle2Fail = 80
+	local cycle2Win = 80
+
+	-- AddTrigger(
+	-- 	function() return GetPlayerData(0, "TotalNumUnits") >= 0 end,
+	-- 	function()
+	-- 	HandOverControlFromPlayerToPlayer(0, 4) -- for debug only
+	-- 	HandOverControlFromPlayerToPlayer(1, 4) -- for debug only
+	-- 	SetSharedVision(0, true, 4) -- for debug only
+	-- 	SetSharedVision(1, true, 4) -- for debug only
+	-- 	return false end
+	--   )
+
+	AddTrigger(
+		function() return GetPlayerData(1, "TotalNumUnits") <= 0 end,
+		function()
+			AddMessage("~blue~Dun Modr~yellow~ has been retaken.")
+			PlaySound("orc rescue")
+	  return false end)
+
+	  AddTrigger(
+		function() return GetPlayerData(0, "TotalNumUnits") <= 0 end,
+		function()
+			AddMessage("~red~Tol Barad~yellow~ has been destroyed.")
+			PlaySound("orc rescue")
+	  return false end)
+
+	  AddTrigger(
+		function() return GetPlayerData(0, "TotalNumUnits") <= 0 and GetPlayerData(1, "TotalNumUnits") <= 0 end,
+		function()
+			PlaySound("rescue (orc)")
+	  return false end)
+
+	AddTrigger(
+		function() return GetPlayerData(0, "TotalNumUnits") <= 0 and GetPlayerData(1, "TotalNumUnits") <= 0 end,
+		function()
+		if (cycle2Win == 80) then
+		end
+		cycle2Win = cycle2Win - 1
+		if (cycle2Win <=0) then
+			ActionVictory() 
+			return false
+		end
+	  return true end)
+
+	AddTrigger(
+		function() return
+		GetPlayerData(4, "TotalNumUnits") == 0 and 
+		GetPlayerData(5, "TotalNumUnits") == 0 and 
+		GetPlayerData(8, "TotalNumUnits") == 0 and 
+		GetPlayerData(10, "TotalNumUnits") == 0 end,
+		function()
+		cycle2Fail = cycle2Fail - 1
+		if (cycle2Fail <=0) then
+			ActionDefeat()
+			return false
+		end
+	  return true end)
+]]
+
+assert(loadstring(Triggers))()
+
+--Units
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-keep", "unit-peasant",
+	"unit-human-barracks", "unit-footman", "unit-archer", "unit-ballista",
+	"unit-elven-lumber-mill", "upgrade-arrow1", "upgrade-arrow2",
+	"unit-human-blacksmith", "upgrade-sword1", "upgrade-human-shield1", "upgrade-ballista1",
+	"unit-human-watch-tower", "unit-human-guard-tower", "unit-human-cannon-tower",
+	"unit-human-shipyard", "unit-human-oil-tanker", "unit-human-destroyer", "unit-human-transport",
+	"unit-human-oil-platform", "unit-human-refinery",
+	"unit-human-foundry", "upgrade-human-ship-cannon1", "upgrade-human-ship-armor1",
+	"unit-inventor", "unit-balloon"
+}
+local allowedOrcUnits = {"unit-pig-farm",
+	"unit-great-hall", "unit-stronghold", "unit-peon",
+	"unit-orc-barracks", "unit-grunt", "unit-axethrower", "unit-berserker", "unit-catapult",
+	"unit-troll-lumber-mill", "upgrade-throwing-axe1", "upgrade-throwing-axe2",
+	"unit-orc-blacksmith", "upgrade-battle-axe1", "upgrade-orc-shield1", "upgrade-catapult1",
+	"unit-orc-watch-tower", "unit-orc-guard-tower", "unit-orc-cannon-tower",
+	"unit-orc-shipyard", "unit-orc-oil-tanker", "unit-orc-destroyer", "unit-orc-transport",
+	"unit-orc-oil-platform", "unit-orc-refinery",
+	"unit-orc-foundry", "upgrade-orc-ship-cannon1", "upgrade-orc-ship-armor1",
+	"unit-alchemist", "unit-zeppelin"
+}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+DefineAllowTable(allowedOrcUnits, "AAAAAAAAAAAAAAAA")
+
+-- AI
+
+local orc_05_loop_funcs = {
+	function() DebugMessage("AI looping"); return false end,
+	function() return AiSleep(12000) end,
+	function() return AiForce(2, {AiTransporter(), 1, AiSoldier(), 3, AiShooter(), 3}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiSleep(12000) end,
+	function() return AiForce(1, {AiDestroyer(), 3}) end,
+	function() return AiWaitForce(1) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(1) end,
+	function() stratagus.gameData.AIState.loop_index[1 + AiPlayer()] = 0; return false; end,
+}
+
+local orc_05_funcs = {
+	function() return AiSet(AiWorker(), 4) end,
+    function() return AiSet(AiTanker(), 1) end,
+    function() return AiForce(1, {AiDestroyer(), 3}) end,
+	function() return AiForce(2, {AiTransporter(), 1, AiSoldier(), 3, AiShooter(), 3}) end,
+	function() return AiSleep(6000) end,
+	
+	function() return AiWaitForce(1) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(1) end,
+	function() return AiSleep(3000) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiSleep(4000) end,
+	function() return AiForce(2, {AiTransporter(), 1, AiSoldier(), 3, AiShooter(), 3}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiSleep(4000) end,
+	function() return AiForce(2, {AiTransporter(), 1, AiSoldier(), 3, AiShooter(), 3}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+
+	function() return AiLoop(orc_05_loop_funcs, stratagus.gameData.AIState.loop_index) end,
+}
+
+function AiOrc05() return AiLoop(orc_05_funcs, stratagus.gameData.AIState.index) end
+DefineAi("orc-05", "*", "orc-05", AiOrc05)
+
+-- Map
+
+Load("coop4/campaigns/orc/level05o.sms")

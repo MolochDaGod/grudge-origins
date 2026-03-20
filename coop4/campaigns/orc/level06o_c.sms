@@ -1,0 +1,169 @@
+--	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/orc/level06o_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/orc/interface/introscreen2.png",
+  "campaigns/orc/level06o.txt",
+  {"campaigns/orc/level06o-intro1.wav"}
+)
+
+-- Alliance
+SetPlayerData(0,"Name", "~red~Nation of Stromgarde")
+--Orcs
+SetPlayerData(3,"Name", "~violet~Cho'gall")
+SetPlayerData(5,"Name", "~black~Iron Legion Clan")
+SetPlayerData(9,"Name", "~light-cyan~Shadow Legion Clan")
+SetPlayerData(10,"Name", "~dark-green~Blood Legion Clan")
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+  
+  -- Humans
+  SetAlliancesAndVisions("+---------------", "-+++++++++++++++","+---------------", 0)
+  
+  -- Orcs
+  SetAlliancesAndVisions("-+++++++++++++++","+---------------","-+++++++++++++++",3,5,9,10)
+
+Triggers = [[
+	local cycle2Fail = 80
+	local cycle2Win = 80
+	local CoopVictory = 0
+	local CoopDefeat = 0
+
+	AddTrigger(
+		function() return TotalUnits("unit-double-head") == 1 end,
+		function() ChangeUnitColor(bled1, 10)
+		ChangeUnitColor(bled2, 10)
+		ChangeUnitColor(bled3, 10)
+		ChangeUnitColor(bled4, 10)
+		ChangeUnitColor(bled5, 10)
+		ChangeUnitColor(bled6, 10)
+		ChangeUnitColor(bled7, 10)
+		SetUnitTypeName("unit-double-head", "~violet~Cho'gall")
+		-- HandOverControlFromPlayerToPlayer(0, 3) -- for debug only
+		-- HandOverControlFromPlayerToPlayer(1, 3) -- for debug only
+		-- SetSharedVision(0, true, 3) -- for debug only
+		-- SetSharedVision(1, true, 3) -- for debug only
+		return false end
+	  )
+
+	AddTrigger(
+		function() return GetNumUnitsAt(3, "unit-double-head", {86, 89}, {87, 90}) >= 1 end,
+		function()
+		  AddMessage("~violet~Cho'gall~yellow~ has been safely escorted to ~dark-green~Grim Batol.")
+		  PlaySound("rescue (orc)")
+		  CoopVictory = 1
+		return false end
+	  )
+
+	  AddTrigger(
+		function() return TotalUnits("unit-double-head") <= 0 end,
+		function()
+		  AddMessage("~violet~Cho'gall~red~ has been killed!")
+		  AddMessage("~red~Objective Failed : Escort ~violet~Cho'gall~red~ to the ~yellow~Circle of Power~red~ at ~dark-green~Grim Batol.")
+		  PlaySound("exorcism")
+		return false end
+	  )
+
+	  AddTrigger(
+		function() return TotalUnits("unit-double-head") <= 0 end,
+		function()
+		cycle2Fail = cycle2Fail - 1
+		if (cycle2Fail <=0) then
+			AddMessage("~red~Your life is now forfeit!")
+			PlaySound("skeleton-dead")
+			ActionDefeat()
+			return false
+		end
+	  return true end)
+
+	  AddTrigger(
+		function() return
+		CoopVictory == 1 end,
+		function()
+		cycle2Win = cycle2Win - 1
+		if (cycle2Win <=0) then
+		  ActionVictory()
+		  return false
+		end
+		return true end)
+]]
+
+assert(loadstring(Triggers))()
+
+--Units
+
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-keep", "unit-peasant",
+	"unit-human-barracks", "unit-footman", "unit-archer", "unit-ranger", "unit-ballista",
+	"unit-elven-lumber-mill", "upgrade-arrow1", "upgrade-arrow2",
+	"upgrade-ranger", "upgrade-longbow", "upgrade-ranger-scouting", "upgrade-ranger-marksmanship",
+	"unit-human-blacksmith", "upgrade-sword1", "upgrade-human-shield1", "upgrade-ballista1",
+	"upgrade-sword2", "upgrade-human-shield2", "upgrade-ballista2",
+	"unit-human-watch-tower", "unit-human-guard-tower", "unit-human-cannon-tower",
+	"unit-human-shipyard", "unit-human-oil-tanker", "unit-human-destroyer", "unit-human-transport",
+	"unit-human-oil-platform", "unit-human-refinery",
+	"unit-human-foundry", "upgrade-human-ship-cannon1", "upgrade-human-ship-armor1",
+	"unit-inventor", "unit-balloon",
+	"unit-stables", "unit-knight"
+}
+local allowedOrcUnits = {"unit-pig-farm",
+	"unit-great-hall", "unit-stronghold", "unit-peon",
+	"unit-orc-barracks", "unit-grunt", "unit-axethrower", "unit-berserker", "unit-catapult",
+	"unit-troll-lumber-mill", "upgrade-throwing-axe1", "upgrade-throwing-axe2",
+	"upgrade-berserker", "upgrade-light-axes", "upgrade-berserker-scouting", "upgrade-berserker-regeneration",
+	"unit-orc-blacksmith", "upgrade-battle-axe1", "upgrade-orc-shield1", "upgrade-catapult1",
+	"upgrade-battle-axe2", "upgrade-orc-shield2", "upgrade-catapult2",
+	"unit-orc-watch-tower", "unit-orc-guard-tower", "unit-orc-cannon-tower",
+	"unit-orc-shipyard", "unit-orc-oil-tanker", "unit-orc-destroyer", "unit-orc-transport",
+	"unit-orc-oil-platform", "unit-orc-refinery",
+	"unit-orc-foundry", "upgrade-orc-ship-cannon1", "upgrade-orc-ship-armor1",
+	"unit-alchemist", "unit-zeppelin",
+	"unit-ogre-mound", "unit-ogre"
+}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+DefineAllowTable(allowedOrcUnits, "AAAAAAAAAAAAAAAA")
+
+-- AI
+
+local orc_06_loop_funcs = {
+	function() DebugMessage("AI looping"); return false end,
+	function() return AiSleep(65535) end,
+	function() stratagus.gameData.AIState.loop_index[1 + AiPlayer()] = 0; return false; end,
+}
+
+local orc_06_funcs = {
+	function() return AiSet(AiWorker(), 2) end,
+	function() return AiSet(AiTanker(), 1) end,
+	function() return AiLoop(orc_06_loop_funcs, stratagus.gameData.AIState.loop_index) end,
+}
+
+function AiOrc06() return AiLoop(orc_06_funcs, stratagus.gameData.AIState.index) end
+DefineAi("orc-06", "*", "orc-06", AiOrc06)
+
+-- Map
+
+Load("coop4/campaigns/orc/level06o.sms")

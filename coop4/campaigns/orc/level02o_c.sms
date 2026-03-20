@@ -1,0 +1,282 @@
+-- 	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/orc/level02o_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/orc/interface/introscreen1.png",
+  "campaigns/orc/level02o.txt",
+  {"campaigns/orc/level02o-intro1.wav"}
+)
+
+-- Alliance
+SetPlayerData(1,"Name", "~blue~Crusade Vanguard")
+SetPlayerData(6,"Name", "~white~Crusade Ironhold")
+--Orcs
+SetPlayerData(0,"Name", "~red~Legion Clan")
+SetPlayerData(4,"Name", "~orange~Flame Legion")
+SetPlayerData(5,"Name", "~black~Iron Legion Clan")
+SetPlayerData(8,"Name", "~brown~Legion Clan")
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+  
+  -- Humans
+  SetAlliancesAndVisions("-+----+---------", "+-++++-+++++++++","-+----+---------", 1,6)
+  
+  -- Orcs
+  SetAlliancesAndVisions("+-++++-+++++++++","-+----+---------","+-++++-+++++++++",0,4,5,8)
+
+  DefineUnitStats("unit-paladin", 6, {
+    "HitPoints", {Value = 180, Max = 180, Increase = 4, Enable = true},
+    "SightRange", {Value = 12, Max = 12, Increase = 0, Enable = true},
+    })
+    
+Triggers = [[
+local cycle2Fail = 80
+local cycle2Win = 80
+local CoopVictory = 0
+local CoopDefeat = 0
+local players = {0, 4, 5, 8}
+
+AddTrigger(
+  function() return GetPlayerData(6, "Resources","gold") <= 1000 and GetPlayerData(6, "Resources","wood") <= 1000 end,
+  function()
+    SetPlayerData(6, "Resources", "wood", 65535)
+    SetPlayerData(6, "Resources", "gold", 65535)
+  return true end
+)
+
+-- AddTrigger(
+--     function() return TotalUnits("unit-peon") >= 1 end,
+--     function()
+--     --HandOverControlFromPlayerToPlayer(0, 1) -- for debug only
+--     SetSharedVision(1, true, 0) -- for debug only
+--     SetSharedVision(6, true, 0) -- for debug only
+--     SetSharedVision(15, true, 0) -- for debug only
+--     return false end
+--   )
+
+
+AddTrigger(
+  function() for i = 1, table.getn(players) do local playerIdx = players[i]
+      if GetNumUnitsAt(playerIdx, "any", {61, 0}, {95, 25}) >= 1 then
+     return true end
+  end
+  end,
+  function()
+    OrderUnit(1,"unit-knight",{86, 0},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{86, 1},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{85, 1},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{85, 2},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{90, 2},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{91, 2},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{89, 3},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{90, 3},{46,88},"attack")
+    OrderUnit(1,"unit-paladin",{86, 4},{46,88},"attack")
+  return true end
+)
+
+AddTrigger(
+  function() return TotalUnits("unit-knight") <= 0 end,
+  function()
+    CreateUnit("unit-knight", 1, {86, 0})
+    CreateUnit("unit-knight", 1, {86, 1})
+    CreateUnit("unit-knight", 1, {85, 1})
+    CreateUnit("unit-knight", 1, {85, 2})
+    CreateUnit("unit-knight", 1, {90, 2})
+    CreateUnit("unit-knight", 1, {91, 2})
+    CreateUnit("unit-knight", 1, {89, 3})
+    CreateUnit("unit-knight", 1, {90, 3})
+    OrderUnit(1,"unit-knight",{86, 0},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{86, 1},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{85, 1},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{85, 2},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{90, 2},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{91, 2},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{89, 3},{46,88},"attack")
+    OrderUnit(1,"unit-knight",{90, 3},{46,88},"attack")
+  return true end
+)
+
+AddTrigger(
+  function() for i = 1, table.getn(players) do local playerIdx = players[i]
+      if GetNumUnitsAt(playerIdx, "unit-sharp-axe", {2, 72}, {3, 73}) >= 1 then
+     return true end
+  end
+  end,
+  function()
+    AddMessage("~green~Zul'jin~yellow~ has been safely delivered to his encampment.")
+    PlaySound("rescue (orc)")
+    CoopVictory = 1
+  return false end
+)
+
+AddTrigger(
+  function() return
+  CoopVictory == 1 end,
+  function()
+  cycle2Win = cycle2Win - 1
+  if (cycle2Win <=0) then
+    ActionVictory()
+    return false
+  end
+  return true end)
+
+AddTrigger(
+  function() return GetNumUnitsAt(0, "any", {47, 44}, {55, 48}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-sharp-axe") >= 1 end,
+  function()
+    ChangeUnitsOwner({50, 46}, {52, 47}, 15, 0) -- Five trolls + zul jin
+    AddMessage("~green~Zul'jin~yellow~ has been rescued!")
+    AddMessage("~red~" .. GetPlayerData(0,"Name") .. "~yellow~ now commands ~green~Zul'jin~yellow~ and his ~dark-green~Forest Trolls.")
+    PlaySound("orc rescue")
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(4, "any", {47, 44}, {55, 48}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-sharp-axe") >= 1  end,
+  function()
+    ChangeUnitsOwner({50, 46}, {52, 47}, 15, 4) -- Five trolls + zul jin
+    AddMessage("~green~Zul'jin~yellow~ has been rescued!")
+    AddMessage("~orange~" .. GetPlayerData(4,"Name") .. "~yellow~ now commands ~green~Zul'jin~yellow~ and his ~dark-green~Forest Trolls.")
+    PlaySound("orc rescue")
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(5, "any", {47, 44}, {55, 48}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-sharp-axe") >= 1  end,
+  function()
+    ChangeUnitsOwner({50, 46}, {52, 47}, 15, 5) -- Five trolls + zul jin
+    AddMessage("~green~Zul'jin~yellow~ has been rescued!")
+    AddMessage("~black~" .. GetPlayerData(5,"Name") .. "~yellow~ now commands ~green~Zul'jin~yellow~ and his ~dark-green~Forest Trolls.")
+    PlaySound("orc rescue")
+  return false end
+)
+
+AddTrigger(
+  function() return GetNumUnitsAt(8, "any", {47, 44}, {55, 48}) >= 1 and GetPlayerData(15, "UnitTypesCount", "unit-sharp-axe") >= 1  end,
+  function()
+    ChangeUnitsOwner({50, 46}, {52, 47}, 15, 8) -- Five trolls + zul jin
+    AddMessage("~green~Zul'jin~yellow~ has been rescued!")
+    AddMessage("~brown~" .. GetPlayerData(8,"Name") .. "~yellow~ now commands ~green~Zul'jin~yellow~ and his ~dark-green~Forest Trolls.")
+    PlaySound("orc rescue")
+  return false end
+)
+
+  AddTrigger(
+    function() return TotalUnits("unit-sharp-axe") <= 0 end,
+    function()
+      AddMessage("~green~Zul'Jin~red~ has been killed!")
+      PlaySound("exorcism")
+      CoopDefeat = 1
+    return false end
+  )
+
+  AddTrigger(
+    function() return GetPlayerData(0, "TotalNumUnits") <= 0 and 
+      GetPlayerData(4, "TotalNumUnits") <= 0 and 
+      GetPlayerData(5, "TotalNumUnits") <= 0 and 
+      GetPlayerData(8, "TotalNumUnits") <= 0 and
+      GetPlayerData(15, "UnitTypesCount", "unit-sharp-axe") >= 1 end,
+    function()
+      AddMessage("~red~Objective Failed : Rescue ~green~Zul'Jin")
+      AddMessage("~red~Objective Failed : Return ~green~Zul'Jin~red~ to the ~yellow~Circle of Power")
+      PlaySound("exorcism")
+      CoopDefeat = 1
+    return false end
+  )
+
+  AddTrigger(
+    function() return GetPlayerData(0, "TotalNumUnits") <= 0 and 
+      GetPlayerData(4, "TotalNumUnits") <= 0 and 
+      GetPlayerData(5, "TotalNumUnits") <= 0 and 
+      GetPlayerData(8, "TotalNumUnits") <= 0 or
+      GetPlayerData(15, "UnitTypesCount", "unit-sharp-axe") <= 0 and
+      TotalUnits("unit-sharp-axe") <= 0 end,
+    function()
+      AddMessage("~red~Objective Failed : Return ~green~Zul'Jin~red~ to the ~yellow~Circle of Power")
+      PlaySound("exorcism")
+      CoopDefeat = 1
+    return false end
+  )
+
+  AddTrigger(
+		function() return
+		CoopDefeat == 1 end,
+		function()
+		cycle2Fail = cycle2Fail - 1
+		if (cycle2Fail <=0) then
+			ActionDefeat()
+			return false
+		end
+	  return true end)
+    
+]]
+
+assert(loadstring(Triggers))()
+
+-- Units
+
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-peasant",
+	"unit-human-barracks", "unit-footman", "unit-archer",
+	"unit-elven-lumber-mill", "upgrade-arrow1"
+}
+local allowedOrcUnits = {"unit-pig-farm",
+	"unit-great-hall", "unit-peon",
+	"unit-orc-barracks", "unit-grunt", "unit-axethrower",
+	"unit-troll-lumber-mill", "upgrade-throwing-axe1"
+}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+DefineAllowTable(allowedOrcUnits, "AAAAAAAAAAAAAAAA")
+
+-- AI
+
+-- Those instructions will be executed forever
+local agressive_ai_loop = {
+-- Sleep for 5 in game minutes
+function() return AiSleep(500) end,
+function() return AiForce(1, {"unit-footman", 6}) end,
+function() return AiWaitForce(1) end, -- Wait until the 3 footmen are trained
+function() return AiAttackWithForce(1) end,
+-- Repeat the functions from start.
+function() stratagus.gameData.AIState.loop_index[1 + AiPlayer()] = 0; return false; end,
+}
+
+-- The initial instructions the A.I has to execute
+local agressive_ai = {
+function() return AiForceRole(1,"attack") end, -- Make this force as a offensive force
+-- Execute the instructions in agressive_ai_loop
+function() return AiLoop(agressive_ai_loop, stratagus.gameData.AIState.loop_index) end,
+}
+
+-- function that calls the instructions in agressive_ai inside DefineAi
+function lordaeron_ai() return AiLoop(agressive_ai,stratagus.gameData.AIState.index) end
+-- Make an A.I for the human race that calls the function custom_ai
+DefineAi("lordaeron_ai", "*", "lordaeron_ai", lordaeron_ai)
+
+
+Load("coop4/campaigns/orc/level02o.sms")
+

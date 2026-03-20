@@ -1,0 +1,278 @@
+--	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/human/level01h_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/human/interface/introscreen1.png",
+  "coop4/campaigns/grudge-origins-intro.txt",
+  {"campaigns/human/level01h-intro1.wav",
+   "campaigns/human/level01h-intro2.wav"}
+)
+
+function HasResourcesFor(player,type)
+  local sum = 0
+  if GetPlayerData(player, "Resources","gold") >= GetUnitTypeData(type, "Costs","gold") and
+  GetPlayerData(player, "Resources","wood") >= GetUnitTypeData(type, "Costs","wood") and
+  GetPlayerData(player, "Resources","oil") >= GetUnitTypeData(type, "Costs","oil")
+  then
+     sum = 1
+   else
+     sum = 0
+   end
+  return sum
+end
+
+  --Orcs
+SetPlayerData(0,"Name", "~red~The Legion")
+-- Alliance
+SetPlayerData(1,"Name", "~blue~Crusade Vanguard")
+SetPlayerData(6,"Name", "~white~Crusade Ironhold")
+SetPlayerData(10,"Name", "~dark-green~Crusade Stormwatch")
+SetPlayerData(13,"Name", "~purple~Crusade Arcanum")
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+  
+  -- Humans
+  SetAlliancesAndVisions("-+++++++++++++++","+---------------","-+++++++++++++++",1,6,10,13)
+
+  -- Orcs
+  SetAlliancesAndVisions("+---------------", "-+++++++++++++++","+---------------", 0)
+
+Triggers = [[
+	local cycle2Fail = 80
+	local cycle2Win = 80
+
+  local CoopDefeat = 0
+	local Player1Defeat = 0
+	local Player6Defeat = 0
+	local Player10Defeat = 0
+	local Player13Defeat = 0
+
+  AddTrigger(
+    function() return (GetPlayerData(1,"UnitTypesCount","unit-farm") >= 4) and
+            (GetPlayerData(1,"UnitTypesCount","unit-human-barracks") >= 1) and
+            (GetPlayerData(6,"UnitTypesCount","unit-farm") >= 4) and
+            (GetPlayerData(6,"UnitTypesCount","unit-human-barracks") >= 1) and
+            (GetPlayerData(10,"UnitTypesCount","unit-farm") >= 4) and
+            (GetPlayerData(10,"UnitTypesCount","unit-human-barracks") >= 1) and
+            (GetPlayerData(13,"UnitTypesCount","unit-human-barracks") >= 1) and
+            (GetPlayerData(13,"UnitTypesCount","unit-farm") >= 4) end,
+    
+    function() 
+        if(cycle2Win == 80) then
+            PlaySound("rescue (human)")
+        end
+
+        cycle2Win = cycle2Win - 1
+        if(cycle2Win <= 0) then
+            ActionVictory()
+            return false
+        end
+        return true end
+)
+
+AddTrigger(
+  function() return (GetPlayerData(1,"UnitTypesCount","unit-human-barracks") >= 1) and
+    (GetPlayerData(1,"UnitTypesCount","unit-farm") >= 4) end,
+    function() 
+        AddMessage("~blue" .. GetPlayerData(1,"Name") .. "~yellow~ has completed the objectives.") 
+        return false end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(6,"UnitTypesCount","unit-human-barracks") >= 1) and
+                        (GetPlayerData(6,"UnitTypesCount","unit-farm") >= 4) end,
+    function() 
+      AddMessage("~white~" .. GetPlayerData(6,"Name") .. "~yellow~ has completed the objectives!")
+        return false end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(10,"UnitTypesCount","unit-human-barracks") >= 1) and
+                        (GetPlayerData(10,"UnitTypesCount","unit-farm") >= 4) end,
+    function() 
+      AddMessage("~dark-green~" .. GetPlayerData(10,"Name") .. "~yellow~ has completed the objectives!")
+        return false end
+)
+
+AddTrigger(
+    function() return (GetPlayerData(13,"UnitTypesCount","unit-human-barracks") >= 1) and
+                        (GetPlayerData(13,"UnitTypesCount","unit-farm") >= 4) end,
+    function() 
+      AddMessage("~purple~" .. GetPlayerData(13,"Name") .. "~yellow~ has completed the objectives!")
+        return false end
+)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(1, "unit-farm") <= 3 and
+      HasResourcesFor(1, "unit-human-barracks") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(1, "UnitTypesCount", "unit-peasant") <= 0 and
+         GetPlayerData(1, "UnitTypesCount", "unit-town-hall") <= 0  then
+          if GetPlayerData(1, "UnitTypesCount", "unit-farm") <= 3 then
+            return true
+          else if GetPlayerData(1, "UnitTypesCount", "unit-human-barracks") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player1Defeat = 1
+        return false end)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(6, "unit-farm") <= 3 and
+      HasResourcesFor(6, "unit-human-barracks") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(6, "UnitTypesCount", "unit-peasant") <= 0 and
+         GetPlayerData(6, "UnitTypesCount", "unit-town-hall") <= 0  then
+          if GetPlayerData(6, "UnitTypesCount", "unit-farm") <= 3 then
+            return true
+          else if GetPlayerData(6, "UnitTypesCount", "unit-human-barracks") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player6Defeat = 1
+        return false end)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(10, "unit-farm") <= 3 and
+      HasResourcesFor(10, "unit-human-barracks") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(10, "UnitTypesCount", "unit-peasant") <= 0 and
+         GetPlayerData(10, "UnitTypesCount", "unit-town-hall") <= 0  then
+          if GetPlayerData(10, "UnitTypesCount", "unit-farm") <= 3 then
+            return true
+          else if GetPlayerData(10, "UnitTypesCount", "unit-human-barracks") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player10Defeat = 1
+        return false end)
+
+  AddTrigger(
+    function()
+      if HasResourcesFor(13, "unit-farm") <= 3 and
+      HasResourcesFor(13, "unit-human-barracks") <= 0 and
+      TotalUnits("unit-gold-mine") <= 0 then
+            return true
+    else if GetPlayerData(13, "UnitTypesCount", "unit-peasant") <= 0 and
+         GetPlayerData(13, "UnitTypesCount", "unit-town-hall") <= 0  then
+          if GetPlayerData(13, "UnitTypesCount", "unit-farm") <= 3 then
+            return true
+          else if GetPlayerData(13, "UnitTypesCount", "unit-human-barracks") <= 0 then
+            return true
+          end
+        end
+  end
+end
+       return false
+      end, function()
+        Player13Defeat = 1
+        return false end)
+
+          AddTrigger(
+            function() return Player1Defeat == 1 end, 
+            function() 
+              AddMessage("~blue~" .. GetPlayerData(1,"Name") .. "~red~ cannot complete the objectives!")
+            PlaySound("exorcism")
+            Player1Defeat = 2
+            CoopDefeat = 1
+            return false end) 
+
+            AddTrigger(
+              function() return Player6Defeat == 1 end, 
+              function() 
+                AddMessage("~white~" .. GetPlayerData(6,"Name") .. "~red~ cannot complete the objectives!")
+              PlaySound("exorcism")
+              Player6Defeat = 2
+              CoopDefeat = 1
+              return false end) 
+
+            AddTrigger(
+              function() return Player10Defeat == 1 end, 
+              function() 
+                AddMessage("~dark-green~" .. GetPlayerData(10,"Name") .. "~red~ cannot complete the objectives!")
+              PlaySound("exorcism")
+              Player10Defeat = 2
+              CoopDefeat = 1
+              return false end) 
+
+            AddTrigger(
+              function() return Player13Defeat == 1 end, 
+              function() 
+                AddMessage("~purple~" .. GetPlayerData(13,"Name") .. "~red~ cannot complete the objectives!")
+              PlaySound("exorcism")
+              Player13Defeat = 2
+              CoopDefeat = 1
+              return false end) 
+
+              AddTrigger(
+                function() return CoopDefeat == 1 end, 
+                function()
+                cycle2Fail = cycle2Fail - 1
+                if (cycle2Fail <=0) then
+                  ActionDefeat()
+                  return false
+                end
+                return true end)
+    
+]]
+
+assert(loadstring(Triggers))()
+
+--Units
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-peasant",
+	"unit-human-barracks", "unit-footman"
+}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+
+-- Default Spells Researched
+DefineAllow("upgrade-holy-vision", "RRRRRRRRRRRRRRRR")
+DefineAllow("upgrade-fireball", "RRRRRRRRRRRRRRRR")
+DefineAllow("upgrade-eye-of-kilrogg", "RRRRRRRRRRRRRRRR")
+DefineAllow("upgrade-death-coil", "RRRRRRRRRRRRRRRR")
+
+Load("coop4/campaigns/human/level01h.sms")
