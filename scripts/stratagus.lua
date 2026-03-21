@@ -72,7 +72,7 @@ wargus = {}
 
 Load("scripts/wc2-config.lua")
 
-wargus.Name = _("Grudge Warlords")
+wargus.Name = _("Grudge Origins")
 wargus.Homepage = "https://grudgewarlords.com"
 wargus.Copyright = _("(c) 2024-2026 Grudge Studio. Powered by Stratagus.")
 
@@ -134,7 +134,7 @@ wargus.playlist = { "music/Orc Briefing" .. wargus.music_extension }
 
 --  Set the game name. It's used so we can mantain different savegames
 --  and setting. Might also be used for multiplayer.
-SetGameName("grudge-warlords")
+SetGameName("grudge-origins")
 SetFullGameName(wargus.Name)
 
 SetMenuRace("orc")
@@ -436,7 +436,7 @@ PlayerName = "Warlord",
 	VideoShader = "none",
 	ViewportMode = 0,
 	ServerList = {},
-	OnlineServer = "network.stratagus.de",
+	OnlineServer = "game.grudge-studio.com",
 	OnlinePort = 6112,
 	SimplifiedAutoTargeting = true,
   FogOfWarType = "fast",  -- "enhanced", "tiled", "fast". Tiled and fast types of FOW don't work with shadow casting FOV.
@@ -625,4 +625,4 @@ Load("scripts/neutral-creeps.lua")
 Load("scripts/hero-units.lua")
 Load("scripts/grudge-units.lua")
 
-DebugPrint("Grudge Warlords ready!\n")
+DebugPrint("Grudge Origins ready!\n")

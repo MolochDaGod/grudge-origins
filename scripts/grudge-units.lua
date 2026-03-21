@@ -84,8 +84,8 @@ DefineUnitType("unit-grudge-knight", {
     "selected", "footman-selected",
     "acknowledge", "footman-acknowledge",
     "ready", "footman-ready",
-    "help", "basic-human-voices-help",
-    "dead", "basic-human-voices-dead",
+    "help", "basic human voices help 1",
+    "dead", "basic human voices dead",
     "attack", "footman-attack",
   }
 })

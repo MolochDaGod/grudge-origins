@@ -1,0 +1,31 @@
+version: "3.8"
+
+# Stratagus Metaserver for Grudge Origins
+# Deploy on VPS: 74.208.155.229
+# DNS: game.grudge-studio.com -> 74.208.155.229 (Cloudflare A record, DNS-only)
+#
+# Usage:
+#   scp -r server/ root@74.208.155.229:/opt/grudge-metaserver/
+#   ssh root@74.208.155.229 "cd /opt/grudge-metaserver && docker compose -f docker-compose.metaserver.yml up -d"
+
+services:
+  grudge-metaserver:
+    build:
+      context: ./metaserver
+      dockerfile: Dockerfile
+    container_name: grudge-metaserver
+    restart: unless-stopped
+    ports:
+      - "6112:6112/tcp"
+      - "6112:6112/udp"
+    environment:
+      - METASERVER_PORT=6112
+      - GAME_NAME=grudge-origins
+    labels:
+      - "coolify.managed=true"
+    networks:
+      - coolify
+
+networks:
+  coolify:
+    external: true
