@@ -1,0 +1,283 @@
+--	Stratagus Map - Single player campaign
+
+Load("coop4/campaigns/orc/level11o_c2.sms")
+
+Briefing(
+  title,
+  objectives,
+  "../campaigns/orc/interface/introscreen4.png",
+  "campaigns/orc/level11o.txt",
+  {"campaigns/orc/level11o-intro1.wav",
+   "campaigns/orc/level11o-intro2.wav"}
+)
+
+-- Alliance
+SetPlayerData(6,"Name", "~white~Kingdom of Quel'Thalas")
+--Orcs
+SetPlayerData(0,"Name", "~red~Legion Clan")
+SetPlayerData(3,"Name", "~violet~Dark Legion's Hammer Clan")
+SetPlayerData(5,"Name", "~black~Iron Legion Clan")
+SetPlayerData(9,"Name", "~light-cyan~Shadow Legion Clan")
+
+-- Function to set the alliances between players and A.Is
+function SetAlliancesAndVisions(ally,enemy,shared_vis,...)
+	-- for each player
+	for i,v in ipairs({...}) do
+		Player(v,
+			"allied",ally, -- Set the ally
+			"enemy",enemy, -- Set the enemies
+			"shared-vision",shared_vis) -- Set the shared vision
+	end
+  end
+
+  -- Humans
+  SetAlliancesAndVisions("------+---------", "++++++-+++++++++","------+---------", 6)
+  
+  -- Orcs
+  SetAlliancesAndVisions("++++++-+++++++++","------+---------","++++++-+++++++++",0,3,5,9)
+
+Triggers = [[
+	local cycle2Fail = 80
+	local cycle2Win = 80
+	
+	-- AddTrigger(
+	-- 	function() return GetPlayerData(0, "TotalNumUnits") >= 0 end,
+	-- 	function()
+	-- 	SetSharedVision(6, true, 0) -- for debug only
+	-- 	return false end
+	--   )
+
+
+	  AddTrigger(
+		function() return GetPlayerData(6, "TotalNumUnits") <= 0 end,
+		function()
+		AddMessage("The ~white~Elven Stronghold~yellow~ has fallen!")
+		PlaySound("rescue (orc)")
+		return false end
+	  )
+
+	AddTrigger(
+		function() return
+		GetPlayerData(0, "TotalNumUnits") == 0 and 
+		GetPlayerData(3, "TotalNumUnits") == 0 and 
+		GetPlayerData(5, "TotalNumUnits") == 0 and 
+		GetPlayerData(9, "TotalNumUnits") == 0 end,
+		function()
+		cycle2Fail = cycle2Fail - 1
+		if (cycle2Fail <=0) then
+			ActionDefeat()
+			return false
+		end
+	  return true end)
+
+	  AddTrigger(
+		function() return
+		GetPlayerData(6, "TotalNumUnits") <= 0 end,
+		function()
+		cycle2Win = cycle2Win - 1
+		if (cycle2Win <=0) then
+		  ActionVictory()
+		  return false
+		end
+		return true end)
+
+	AddTrigger(
+		function() return cycle2Win >= 0 end,
+		function()
+			ChangeUnitColor(pink1, 11)
+			ChangeUnitColor(pink2, 11)
+			ChangeUnitColor(pink3, 11)
+			ChangeUnitColor(pink4, 11)
+			ChangeUnitColor(pink5, 11)
+			ChangeUnitColor(pink6, 11)
+			ChangeUnitColor(pink7, 11)
+			ChangeUnitColor(pink8, 11)
+			ChangeUnitColor(pink9, 11)
+			ChangeUnitColor(pink10, 11)
+			ChangeUnitColor(pink11, 11)
+			ChangeUnitColor(pink12, 11)
+			ChangeUnitColor(pink13, 11)
+			ChangeUnitColor(pink14, 11)
+			ChangeUnitColor(pink15, 11)
+			ChangeUnitColor(pink16, 11)
+			ChangeUnitColor(pink17, 11)
+			ChangeUnitColor(pink18, 11)
+			ChangeUnitColor(pink19, 11)
+			ChangeUnitColor(pink20, 11)
+			ChangeUnitColor(pink21, 11)
+			ChangeUnitColor(pink22, 11)
+			ChangeUnitColor(pink23, 11)
+			ChangeUnitColor(pink24, 11)
+			ChangeUnitColor(pink25, 11)
+			ChangeUnitColor(pink26, 11)
+			ChangeUnitColor(pink27, 11)
+			ChangeUnitColor(pink28, 11)
+			ChangeUnitColor(pink30, 11)
+			ChangeUnitColor(pink31, 11)
+			ChangeUnitColor(pink32, 11)
+			ChangeUnitColor(pink33, 11)
+			ChangeUnitColor(pink34, 11)
+			ChangeUnitColor(pink35, 11)
+			ChangeUnitColor(pink36, 11)
+			ChangeUnitColor(pink37, 11)
+			ChangeUnitColor(pink38, 11)
+			ChangeUnitColor(pink39, 11)
+			ChangeUnitColor(teal1, 2)
+			ChangeUnitColor(teal2, 2)
+			ChangeUnitColor(teal3, 2)
+			ChangeUnitColor(teal4, 2)
+			ChangeUnitColor(teal5, 2)
+			ChangeUnitColor(teal6, 2)
+			ChangeUnitColor(teal7, 2)
+			ChangeUnitColor(teal8, 2)
+			ChangeUnitColor(teal9, 2)
+			ChangeUnitColor(teal10, 2)
+			ChangeUnitColor(teal11, 2)
+			ChangeUnitColor(teal12, 2)
+			ChangeUnitColor(teal13, 2)
+			ChangeUnitColor(teal14, 2)
+			ChangeUnitColor(teal15, 2)
+			ChangeUnitColor(teal16, 2)
+			ChangeUnitColor(teal17, 2)
+			ChangeUnitColor(teal18, 2)
+			ChangeUnitColor(teal19, 2)
+			ChangeUnitColor(teal20, 2)
+			ChangeUnitColor(teal21, 2)
+			ChangeUnitColor(teal22, 2)
+		return false end
+	  )
+]]
+
+assert(loadstring(Triggers))()
+
+--Units
+local allowedHumanUnits = {"unit-farm",
+	"unit-town-hall", "unit-keep", "unit-castle", "unit-peasant",
+	"unit-human-barracks", "unit-footman", "unit-archer", "unit-ranger", "unit-ballista",
+	"unit-elven-lumber-mill", "upgrade-arrow1", "upgrade-arrow2",
+	"upgrade-ranger", "upgrade-longbow", "upgrade-ranger-scouting", "upgrade-ranger-marksmanship",
+	"unit-human-blacksmith", "upgrade-sword1", "upgrade-human-shield1", "upgrade-ballista1",
+	"upgrade-sword2", "upgrade-human-shield2", "upgrade-ballista2",
+	"unit-human-watch-tower", "unit-human-guard-tower", "unit-human-cannon-tower",
+	"unit-human-shipyard", "unit-human-oil-tanker", "unit-human-destroyer", "unit-human-transport", "unit-battleship",
+	"unit-human-oil-platform", "unit-human-refinery",
+	"unit-human-foundry", "upgrade-human-ship-cannon1", "upgrade-human-ship-armor1",
+	"upgrade-human-ship-cannon2", "upgrade-human-ship-armor2",
+	"unit-inventor", "unit-balloon", "unit-dwarves",
+	"unit-stables", "unit-knight", "unit-paladin",
+	"unit-church", "upgrade-paladin", "upgrade-holy-vision", "upgrade-healing", "upgrade-exorcism",
+	"unit-mage-tower", "unit-mage",
+	"upgrade-flame-shield", "upgrade-fireball", "upgrade-slow"
+}
+local allowedOrcUnits = {"unit-pig-farm",
+	"unit-great-hall", "unit-stronghold", "unit-fortress", "unit-peon",
+	"unit-orc-barracks", "unit-grunt", "unit-axethrower", "unit-berserker", "unit-catapult",
+	"unit-troll-lumber-mill", "upgrade-throwing-axe1", "upgrade-throwing-axe2",
+	"upgrade-berserker", "upgrade-light-axes", "upgrade-berserker-scouting", "upgrade-berserker-regeneration",
+	"unit-orc-blacksmith", "upgrade-battle-axe1", "upgrade-orc-shield1", "upgrade-catapult1",
+	"upgrade-battle-axe2", "upgrade-orc-shield2", "upgrade-catapult2",
+	"unit-orc-watch-tower", "unit-orc-guard-tower", "unit-orc-cannon-tower",
+	"unit-orc-shipyard", "unit-orc-oil-tanker", "unit-orc-destroyer", "unit-orc-transport", "unit-ogre-juggernaught",
+	"unit-orc-oil-platform", "unit-orc-refinery",
+	"unit-orc-foundry", "upgrade-orc-ship-cannon1", "upgrade-orc-ship-armor1",
+	"upgrade-orc-ship-cannon2", "upgrade-orc-ship-armor2",
+	"unit-alchemist", "unit-zeppelin", "unit-goblin-sappers",
+	"unit-ogre-mound", "unit-ogre", "unit-ogre-mage",
+	"unit-altar-of-storms", "upgrade-ogre-mage", "upgrade-eye-of-kilrogg", "upgrade-bloodlust", "upgrade-runes",
+	"unit-temple-of-the-damned", "unit-death-knight",
+	"upgrade-death-coil", "upgrade-haste", "upgrade-raise-dead"
+}
+local function DefineAllowTable(table, flags)
+	for i, unitName in ipairs(table) do
+		DefineAllow(unitName, flags)
+	end
+end
+DefineAllowNormalHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraHumanUnits("FFFFFFFFFFFFFFFF")
+DefineAllowNormalOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowExtraOrcUnits("FFFFFFFFFFFFFFFF")
+DefineAllowSpecialUnits("FFFFFFFFFFFFFFFF")
+
+DefineAllowTable(allowedHumanUnits, "AAAAAAAAAAAAAAAA")
+DefineAllowTable(allowedOrcUnits, "AAAAAAAAAAAAAAAA")
+
+-- Default Spells Researched
+DefineAllowHumanAlways()
+DefineAllowOrcAlways()
+
+-- AI
+
+local orc_11_loop_funcs = {
+	function() DebugMessage("AI looping"); return false end,
+	function() return AiSleep(700) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6, AiCatapult(), 1, AiMage(), 2, AiCavalry(), 2}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() stratagus.gameData.AIState.loop_index[1 + AiPlayer()] = 0; return false; end,
+}
+
+local orc_11_funcs = {
+	function() return AiForce(1, {AiShooter(), 3, AiCavalry(), 1}) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(1) end,
+	
+	function() return AiSet(AiWorker(), 9) end,
+	function() return AiWait(AiWorker()) end,
+    function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiSleep(600) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiSleep(400) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6, AiCatapult(), 1}) end,
+	function() return AiResearch(AiUpgradeWeapon1()) end,
+	function() return AiResearch(AiUpgradeArmor1()) end,
+	function() return AiResearch(AiUpgradeMissile1()) end,
+	function() return AiSleep(600) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6, AiCatapult(), 1, AiMage(), 2}) end,
+	function() return AiResearch(AiUpgradeMissile2()) end,
+	function() return AiResearch(AiUpgradeCavalryMage()) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	
+	function() return AiResearch(AiCavalryMageSpell1()) end,
+	function() return AiResearch(AiMageSpell2()) end,
+	function() return AiResearch(AiUpgradeWeapon2()) end,
+	function() return AiResearch(AiUpgradeArmor2()) end,
+	function() return AiSleep(600) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6, AiCatapult(), 1, AiMage(), 2}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6, AiCatapult(), 1, AiMage(), 2, AiCavalry(), 2}) end,
+	function() return AiResearch(AiUpgradeEliteShooter()) end,
+	function() return AiResearch(AiMageSpell3()) end,
+	function() return AiResearch(AiMageSpell4()) end,
+	function() return AiResearch(AiUpgradeCatapult1()) end,
+	function() return AiResearch(AiUpgradeEliteShooter1()) end,
+	function() return AiSleep(600) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+	function() return AiResearch(AiUpgradeEliteShooter2()) end,
+	function() return AiResearch(AiUpgradeEliteShooter3()) end,
+	function() return AiResearch(AiCavalryMageSpell2()) end,
+	function() return AiResearch(AiMageSpell5()) end,
+	function() return AiSleep(700) end,
+	function() return AiForce(2, {AiSoldier(), 2, AiShooter(), 6, AiCatapult(), 1, AiMage(), 2, AiCavalry(), 2}) end,
+	function() return AiWaitForce(2) end,
+	function() DebugMessage("Attacking..."); return AiAttackWithForce(2) end,
+
+	function() return AiLoop(orc_11_loop_funcs, stratagus.gameData.AIState.loop_index) end,
+}
+
+function AiOrc11() return AiLoop(orc_11_funcs, stratagus.gameData.AIState.index) end
+DefineAi("orc-11", "*", "orc-11", AiOrc11)
+
+-- Map
+
+
+Load("coop4/campaigns/orc/level11o.sms")

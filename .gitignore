@@ -1,0 +1,12 @@
+# Build artifacts
+*.log
+stderr.txt
+stdout.txt
+Wargus-extraction.log
+
+# User preferences
+preferences.lua
+
+# Temp/cache
+__pycache__/
+*.pyc
